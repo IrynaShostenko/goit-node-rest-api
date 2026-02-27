@@ -1,22 +1,26 @@
-import express from "express";
+
+import { Router } from "express";
 import {
-  getAllContacts,
-  getOneContact,
-  deleteContact,
-  createContact,
-  updateContact,
+  getAllContactsController,
+  getOneContactController,
+  deleteContactController,
+  createContactController,
+  updateContactController,
 } from "../controllers/contactsControllers.js";
 
-const contactsRouter = express.Router();
+import validateBody from "../helpers/validateBody.js";
+import { createContactSchema, updateContactSchema } from "../schemas/contactsSchemas.js";
 
-contactsRouter.get("/", getAllContacts);
+const contactsRouter = Router();
 
-contactsRouter.get("/:id", getOneContact);
+contactsRouter.get("/", getAllContactsController);
 
-contactsRouter.delete("/:id", deleteContact);
+contactsRouter.get("/:id", getOneContactController);
 
-contactsRouter.post("/", createContact);
+contactsRouter.delete("/:id", deleteContactController);
 
-contactsRouter.put("/:id", updateContact);
+contactsRouter.post("/", validateBody(createContactSchema), createContactController);
+
+contactsRouter.put("/:id", validateBody(updateContactSchema), updateContactController);
 
 export default contactsRouter;
