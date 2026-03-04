@@ -3,13 +3,15 @@ import * as contactsService from "../services/contactsServices.js";
 import HttpError from "../helpers/HttpError.js";
 
 export const getAllContactsController = async (req, res) => {
-  const contacts = await contactsService.getContacts();
+  const { id: owner } = req.user;
+  const contacts = await contactsService.getContacts({ owner });
   res.json(contacts);
 };
 
 export const getOneContactController = async (req, res) => {
+  const { id: owner } = req.user;
   const { id } = req.params;
-  const contact = await contactsService.getContactById(id);
+  const contact = await contactsService.getContact({ id, owner });
   if (!contact) {
     throw HttpError(404, `Contact with id ${id} not found`);
   }
@@ -17,8 +19,9 @@ export const getOneContactController = async (req, res) => {
 };
 
 export const deleteContactController = async (req, res) => {
+  const { id: owner } = req.user;
   const { id } = req.params;
-  const contact = await contactsService.removeContact(id);
+  const contact = await contactsService.removeContact({ id, owner });
   if (!contact) {
     throw HttpError(404, `Contact with id ${id} not found`);
   }
@@ -26,13 +29,15 @@ export const deleteContactController = async (req, res) => {
 };
 
 export const createContactController = async (req, res) => {
-  const contact = await contactsService.addContact(req.body);
+  const { id: owner } = req.user;
+  const contact = await contactsService.addContact({ ...req.body, owner });
   res.status(201).json(contact);
 };
 
 export const updateContactController = async (req, res) => {
+  const { id: owner } = req.user;
   const { id } = req.params;
-  const contact = await contactsService.updateContactById(id, req.body);
+  const contact = await contactsService.updateContact({ id, owner }, req.body);
   if (!contact) {
     throw HttpError(404, `Contact with id ${id} not found`);
   }
