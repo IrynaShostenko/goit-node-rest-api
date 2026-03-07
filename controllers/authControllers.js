@@ -23,3 +23,13 @@ export const logoutController = async (req, res) => {
   await authServices.logoutUser(req.user);
   res.status(204).send();
 }
+
+export const updateAvatarController = async (req, res) => {
+    if (!req.file) {
+      throw HttpError(400, "Avatar file is required");
+    }
+
+  const { id } = req.user;
+  const avatarURL = await authServices.updateAvatar(id, req.file);
+  res.json({ avatarURL });
+}
