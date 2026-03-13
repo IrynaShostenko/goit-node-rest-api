@@ -1,10 +1,22 @@
 import { Router } from "express";
 
-import { registerController, loginController, getCurrentController, logoutController, updateAvatarController } from "../controllers/authControllers.js";
+import {
+  registerController,
+  loginController,
+  getCurrentController,
+  logoutController,
+  updateAvatarController,
+  verifyEmailController,
+  resendVerifyEmailController,
+} from "../controllers/authControllers.js";
 
 import validateBody from "../helpers/validateBody.js";
 
-import { authRegisterSchema, authLoginSchema } from "../schemas/authSchemas.js";
+import {
+  authRegisterSchema,
+  authLoginSchema,
+  emailSchema,
+} from "../schemas/authSchemas.js";
 
 import authenticate from "../middlewares/authenticate.js"; 
 
@@ -14,6 +26,10 @@ const authRouter = Router();
 
 authRouter.post("/register", validateBody(authRegisterSchema), registerController,
 );
+
+authRouter.get("/verify/:verificationToken", verifyEmailController);
+
+authRouter.post("/verify", validateBody(emailSchema), resendVerifyEmailController);
 
 authRouter.post("/login", validateBody(authLoginSchema), loginController,
 );
